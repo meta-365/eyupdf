@@ -32,23 +32,30 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
   body {
     @apply antialiased;
     font-family: var(--font-sans);
+    background-color: #09090b;
+    color: #e4e4e7;
   }
 }
 
-html {
-  scroll-behavior: smooth;
-  color-scheme: dark;
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: #09090b;
-  color: #e4e4e7;
-}
-
+@layer components {
 /* Unified frosted-glass sticky topbar */
 .eyu-topbar {
   position: sticky;
@@ -813,16 +820,6 @@ footer a {
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
 #signature-ghost {
   position: absolute;
   z-index: 100;
@@ -1046,4 +1043,77 @@ body.overflow-hidden .eyu-license-footer {
   font-size: 0.72rem;
   background: #18181b;
   border-top: 1px solid #27272a;
+}
+
+/* Service Worker update toast */
+.eyu-sw-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 95;
+  max-width: 360px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #27272a;
+  background: rgba(17, 17, 19, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eyu-sw-toast__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.eyu-sw-toast__title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #fafafa;
+}
+
+.eyu-sw-toast__desc {
+  font-size: 0.78rem;
+  color: #a1a1aa;
+  line-height: 1.45;
+}
+
+.eyu-sw-toast__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.eyu-sw-toast__btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid #27272a;
+}
+
+.eyu-sw-toast__btn--secondary {
+  background: #18181b;
+  color: #e4e4e7;
+}
+
+.eyu-sw-toast__btn--secondary:hover {
+  background: #27272a;
+}
+
+.eyu-sw-toast__btn--primary {
+  background: #fafafa;
+  border-color: #fafafa;
+  color: #09090b;
+  font-weight: 600;
+}
+
+.eyu-sw-toast__btn--primary:hover {
+  opacity: 0.9;
+}
 }

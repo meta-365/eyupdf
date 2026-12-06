@@ -5,6 +5,7 @@ import { createIcons, icons } from 'lucide';
 import '@phosphor-icons/web/regular';
 import * as pdfjsLib from 'pdfjs-dist';
 import '../css/styles.css';
+import './sw-register.js';
 import {
   escapeHtml,
   formatShortcutDisplay,

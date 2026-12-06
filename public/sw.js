@@ -1,15 +1,15 @@
 /**
  * EyuPDF Service Worker
  * Caches WASM files and static assets for offline support and faster loading
- * Version: 1.3.1 (Eyupdf-v19)
+ * Version: 1.3.2 (Eyupdf-v20)
  */
 
 // Bump this whenever static assets or server MIME/encoding headers change
 // so clients immediately drop any stale or corrupted cache entries.
-const CACHE_VERSION = 'Eyupdf-v19';
+const CACHE_VERSION = 'Eyupdf-v20';
 const CACHE_NAME = `${CACHE_VERSION}-static`;
 
-const trustedCdnOrigins = new Set(['https://cdn.jsdelivr.net']);
+const trustedCdnOrigins = new Set();
 
 const getBasePath = () => {
   const scope = self.registration?.scope || self.location.href;
@@ -20,7 +20,7 @@ const getBasePath = () => {
 const LANG_PREFIX_RE = /^\/(en|zh)(\/|$)/;
 
 const CACHEABLE_EXTENSIONS =
-  /\.(js|mjs|css|wasm|whl|zip|png|jpg|jpeg|gif|svg|woff|woff2|ttf|gz|br)$/;
+  /\.(js|mjs|css|wasm|whl|zip|png|jpg|jpeg|gif|svg|woff|woff2|ttf|otf|gz|br)$/;
 
 function stripBasePath(pathname) {
   const basePath = getBasePath();
@@ -88,12 +88,9 @@ function isResponseCacheable(request, response) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then(() => self.skipWaiting())
-      .catch((error) => {
-        console.error('[ServiceWorker] Cache installation failed:', error);
-      })
+    caches.open(CACHE_NAME).catch((error) => {
+      console.error('[ServiceWorker] Cache installation failed:', error);
+    })
   );
 });
 
