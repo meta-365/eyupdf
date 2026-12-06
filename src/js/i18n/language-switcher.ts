@@ -59,13 +59,5 @@ export const injectLanguageSwitcher = (): void => {
   if (simpleModeContainer) {
     simpleModeContainer.textContent = '';
     simpleModeContainer.appendChild(createLanguageSwitcher());
-    return;
   }
-
-  const footer = document.querySelector('footer');
-  if (!footer) return;
-  const switcherContainer = document.createElement('div');
-  switcherContainer.className = 'mt-4 inline-flex';
-  switcherContainer.appendChild(createLanguageSwitcher());
-  footer.appendChild(switcherContainer);
 };
