@@ -31,6 +31,7 @@ const KEY_MAPPING = {
   'overlay-pdf': 'pdfOverlay',
   'pdf-layers': 'pdfOcg',
   'text-color': 'changeTextColor',
+  'combine-single-page': 'combineToSinglePage',
 };
 
 function loadTranslations(lang) {
@@ -211,7 +212,8 @@ function renderHtmlForLanguage(originalContent, file, lang, allTranslations) {
         return;
       }
       if (href.includes('/assets/')) return;
-      const langPrefixRegex = new RegExp(`^(${BASE_PATH})?/(en|zh)(/|$)`);
+      const escapedBasePath = BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const langPrefixRegex = new RegExp(`^(${escapedBasePath})?/(en|zh)(/|$)`);
       if (langPrefixRegex.test(href)) return;
 
       let newHref;

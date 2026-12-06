@@ -76,9 +76,11 @@ function initTopbarAppSwitcher() {
     app: { id: string; name: string; href: string; tag?: string; icon?: string },
     isCurrent: boolean
   ) => {
+    const rawHref = String(app.href || '/');
+    const safeHref = rawHref.startsWith('/') || rawHref.startsWith('./') ? rawHref : '/';
     const a = document.createElement('a');
     a.className = 'eyu-app-menu__item' + (isCurrent ? ' is-current' : '');
-    a.href = app.href;
+    a.href = safeHref;
     a.setAttribute('data-no-rewrite', 'true');
     a.setAttribute('role', 'menuitem');
     if (isCurrent) a.setAttribute('aria-current', 'page');
@@ -118,11 +120,21 @@ function initTopbarAppSwitcher() {
     return a;
   };
 
+  const isEn = getLanguageFromUrl() === 'en';
+  if (isEn) {
+    trigger.setAttribute('aria-label', 'Switch App');
+    const homeBtn = document.querySelector<HTMLAnchorElement>('.eyu-home-btn');
+    if (homeBtn) {
+      homeBtn.title = 'Back to Home';
+      homeBtn.setAttribute('aria-label', 'Back to Home');
+    }
+  }
+
   const render = (apps: typeof DEFAULT_TOOLBOX_APPS) => {
     menu.textContent = '';
     const heading = document.createElement('div');
     heading.className = 'eyu-app-menu__heading';
-    heading.textContent = '切换工具';
+    heading.textContent = isEn ? 'Switch App' : '切换工具';
     menu.appendChild(heading);
 
     apps.forEach((app) => menu.appendChild(buildRow(app, app.id === 'eyupdf')));
@@ -135,7 +147,13 @@ function initTopbarAppSwitcher() {
 
       menu.appendChild(
         buildRow(
-          { id: 'home', name: '返回首页', href: '/', tag: '查看全部工具', icon: 'grid' },
+          {
+            id: 'home',
+            name: isEn ? 'Back to Home' : '返回首页',
+            href: '/',
+            tag: isEn ? 'Browse all tools' : '查看全部工具',
+            icon: 'grid',
+          },
           false
         )
       );
@@ -217,11 +235,12 @@ const init = async () => {
     main.innerHTML = `
       <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
         <i class="ph ph-prohibit text-6xl text-gray-500 mb-4"></i>
-        <h1 class="text-2xl font-bold text-white mb-2">${heading}</h1>
-        <p class="text-gray-400 mb-6">${message}</p>
-        <a href="${import.meta.env.BASE_URL}" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">${backHome}</a>
+        <h1 class="text-2xl font-bold text-white mb-2">${escapeHtml(heading)}</h1>
+        <p class="text-gray-400 mb-6">${escapeHtml(message)}</p>
+        <a href="${escapeHtml(import.meta.env.BASE_URL)}" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">${escapeHtml(backHome)}</a>
       </div>
     `;
+    rewriteLinks();
     return;
   }
 
@@ -531,7 +550,9 @@ const init = async () => {
           )
         );
       }
-      quickAccessBar.classList.remove('hidden');
+      if (!(searchBar instanceof HTMLInputElement && searchBar.value.trim())) {
+        quickAccessBar.classList.remove('hidden');
+      }
     };
 
     renderQuickAccessBar();
@@ -766,8 +787,6 @@ const init = async () => {
       allTools.forEach((tool) => {
         searchResultsContainer.appendChild(tool);
       });
-
-      createIcons({ icons });
     });
 
     window.addEventListener('keydown', function (e) {
@@ -1125,10 +1144,10 @@ const init = async () => {
 
       if (confirmMode) {
         dom.warningCancelBtn.style.display = '';
-        dom.warningConfirmBtn.textContent = 'Proceed';
+        dom.warningConfirmBtn.textContent = t('warning.proceed') || 'Proceed';
       } else {
         dom.warningCancelBtn.style.display = 'none';
-        dom.warningConfirmBtn.textContent = 'OK';
+        dom.warningConfirmBtn.textContent = t('common.ok') || 'OK';
       }
 
       const handleConfirm = () => {
@@ -1141,30 +1160,27 @@ const init = async () => {
         resolve(false);
       };
 
+      const handleBackdrop = (e: MouseEvent) => {
+        if (e.target === dom.warningModal) {
+          if (confirmMode) {
+            handleCancel();
+          } else {
+            handleConfirm();
+          }
+        }
+      };
+
       const cleanup = () => {
         dom.warningModal?.classList.add('hidden');
         dom.warningModal?.classList.remove('flex');
         dom.warningConfirmBtn?.removeEventListener('click', handleConfirm);
         dom.warningCancelBtn?.removeEventListener('click', handleCancel);
+        dom.warningModal?.removeEventListener('click', handleBackdrop);
       };
 
       dom.warningConfirmBtn.addEventListener('click', handleConfirm);
       dom.warningCancelBtn.addEventListener('click', handleCancel);
-
-      // Close on backdrop click
-      dom.warningModal.addEventListener(
-        'click',
-        (e) => {
-          if (e.target === dom.warningModal) {
-            if (confirmMode) {
-              handleCancel();
-            } else {
-              handleConfirm();
-            }
-          }
-        },
-        { once: true }
-      );
+      dom.warningModal.addEventListener('click', handleBackdrop);
     });
   }
 
@@ -1375,14 +1391,6 @@ const init = async () => {
           }
         };
 
-        input.onkeyup = (e) => {
-          // If the user releases a modifier without pressing a main key, revert to saved
-          const key = e.key.toLowerCase();
-          if (['control', 'shift', 'alt', 'meta'].includes(key)) {
-            const currentSaved = ShortcutsManager.getShortcut(toolId);
-          }
-        };
-
         input.onfocus = () => {
           input.value = t('settings.pressKeys');
           input.classList.add('border-indigo-500', 'text-indigo-400');
@@ -1416,17 +1424,21 @@ const init = async () => {
   if (scrollToTopBtn) {
     let lastScrollY = window.scrollY;
 
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
+    window.addEventListener(
+      'scroll',
+      () => {
+        const currentScrollY = window.scrollY;
 
-      if (currentScrollY < lastScrollY && currentScrollY > 300) {
-        scrollToTopBtn.classList.add('visible');
-      } else {
-        scrollToTopBtn.classList.remove('visible');
-      }
+        if (currentScrollY < lastScrollY && currentScrollY > 300) {
+          scrollToTopBtn.classList.add('visible');
+        } else {
+          scrollToTopBtn.classList.remove('visible');
+        }
 
-      lastScrollY = currentScrollY;
-    });
+        lastScrollY = currentScrollY;
+      },
+      { passive: true }
+    );
 
     scrollToTopBtn.addEventListener('click', () => {
       window.scrollTo({

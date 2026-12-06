@@ -117,7 +117,7 @@ for (const file of htmlFiles) {
   if (driveLetterRe.test(html)) {
     errors.push(`${rel}: URL contains a drive letter (e.g. S:/eyupdf/...)`);
   }
-  if (html.includes(`${base}${base.replace(/^\//, '')}`)) {
+  if (base !== '/' && html.includes(`${base}${base.replace(/^\//, '')}`)) {
     errors.push(`${rel}: base path is duplicated (${base}${base.slice(1)})`);
   }
   if (!rel.startsWith('pdfjs') && /application\/ld\+json/i.test(html)) {

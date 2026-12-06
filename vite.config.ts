@@ -193,7 +193,7 @@ function buildCorsProxyAllowedHosts(): Set<string> {
     'cdn.jsdelivr.net',
     'fonts.googleapis.com',
     'fonts.gstatic.com',
-    'Eyupdf-cors-proxy.Eyupdf.workers.dev',
+    'eyupdf-cors-proxy.eyupdf.workers.dev',
   ]);
 
   const envHostSources = [
@@ -362,10 +362,6 @@ function flattenPagesPlugin(): Plugin {
         }
       }
 
-      if (process.env.SIMPLE_MODE === 'true' && bundle['simple-index.html']) {
-        moves.push({ from: 'simple-index.html', to: 'index.html' });
-      }
-
       for (const { from, to } of moves) {
         const oldPath = resolve(outDir, from);
         const newPath = resolve(outDir, to);
@@ -420,13 +416,13 @@ function rewriteHtmlPathsPlugin(): Plugin {
         const source = fs.readFileSync(diskPath, 'utf8');
         const protectedSource = source.replace(
           /<a\b[^>]*\bdata-no-rewrite\b[^>]*>/gi,
-          (tag) => tag.replace(/href="\/"/g, 'href="__EYU_ROOT_PORTAL__/"')
+          (tag) => tag.replace(/href="\/([^"]*)"/g, 'href="__EYU_NO_REWRITE__/$1"')
         );
         const updated = protectedSource
           .replace(hrefRegex, `href="${normalizedBase}`)
           .replace(srcRegex, `src="${normalizedBase}`)
           .replace(contentRegex, `content="${normalizedBase}`)
-          .replace(/href="__EYU_ROOT_PORTAL__\/"/g, 'href="/"');
+          .replace(/href="__EYU_NO_REWRITE__\//g, 'href="/');
         if (updated !== source) {
           fs.writeFileSync(diskPath, updated);
         }
@@ -745,22 +741,6 @@ export default defineConfig(() => {
             'src/pages/bates-numbering.html'
           ),
         },
-      },
-    },
-    test: {
-      globals: true,
-      environment: 'jsdom',
-      setupFiles: './src/tests/setup.ts',
-      coverage: {
-        provider: 'v8' as const,
-        reporter: ['text', 'json', 'html'],
-        exclude: [
-          'node_modules/',
-          'src/tests/',
-          '*.config.ts',
-          '**/*.d.ts',
-          'dist/',
-        ],
       },
     },
   };

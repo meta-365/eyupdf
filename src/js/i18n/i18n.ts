@@ -149,8 +149,6 @@ export const initI18n = async (): Promise<typeof i18next> => {
     showSupportNotice: false,
   });
 
-  await i18next.loadNamespaces('tools');
-
   initialized = true;
   return i18next;
 };
@@ -287,10 +285,11 @@ export const rewriteLinks = (): void => {
         newHref = `/${currentLang}/`;
       }
     } else {
+      const cleanRelHref = href.replace(/^\.\//, '');
       if (basePath && basePath !== '/') {
-        newHref = `${basePath}/${currentLang}/${href}`;
+        newHref = `${basePath}/${currentLang}/${cleanRelHref}`;
       } else {
-        newHref = `/${currentLang}/${href}`;
+        newHref = `/${currentLang}/${cleanRelHref}`;
       }
     }
 

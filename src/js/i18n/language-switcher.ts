@@ -50,14 +50,5 @@ export const injectLanguageSwitcher = (): void => {
   if (topbarSlot) {
     topbarSlot.textContent = '';
     topbarSlot.appendChild(createLanguageSwitcher());
-    return;
-  }
-
-  const simpleModeContainer = document.getElementById(
-    'simple-mode-language-switcher'
-  );
-  if (simpleModeContainer) {
-    simpleModeContainer.textContent = '';
-    simpleModeContainer.appendChild(createLanguageSwitcher());
   }
 };
