@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    
+    
+    
+    
+    
+    
+    
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://example.com/ocr-pdf.html">
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+
+    <!-- Mobile Web App -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OCR PDF">
+
+    <title>OCR PDF - Make PDF Searchable - EyuPDF</title>
+    <meta name="description" content="Convert scanned PDFs into searchable documents using OCR. Extract text from images and create searchable PDFs. Free, secure, and runs entirely in your browser.">
+
+    <link href="/src/css/styles.css" rel="stylesheet">
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192x192.png?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon-512x512.png?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png?v=2">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div id="uploader" class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900">
+      <div id="tool-uploader" class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-2xl w-full text-gray-200 border border-gray-700">
+        <button id="back-to-tools" class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold">
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1 class="text-2xl font-bold text-white mb-2" data-i18n="tools:ocrPdf.name">
+          OCR PDF
+        </h1>
+        <p class="text-gray-400 mb-6" data-i18n="tools:ocrPdf.subtitle">
+          Make a PDF searchable and copyable.
+        </p>
+
+        
+        
+
+        <div id="drop-zone" class="relative flex flex-col items-center justify-center w-full h-48 md:h-64 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300">
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i data-lucide="upload-cloud" class="w-10 h-10 mb-3 text-gray-400"></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect">Click to select PDF</span>
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input id="file-input" type="file" class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer" accept="application/pdf">
+        </div>
+
+        <div id="file-display-area" class="mt-4 space-y-2"></div>
+
+        <!-- OCR Options -->
+        <div id="tool-options" class="hidden mt-6 space-y-4">
+          <div>
+            <label class="block mb-2 text-sm font-medium text-gray-300" data-i18n="ui.languages_in_document">Languages in Document</label>
+            <div class="relative">
+              <input type="text" id="lang-search" class="w-full bg-gray-900 border border-gray-600 text-white rounded-lg p-2.5 mb-2" placeholder="Search for languages..." data-i18n-placeholder="ui.search_for_languages">
+              <div id="lang-list" class="max-h-48 overflow-y-auto border border-gray-600 rounded-lg p-2 bg-gray-900">
+                <!-- Language checkboxes will be populated by JS -->
+              </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">
+              Selected:
+              <span id="selected-langs-display" class="font-semibold" data-i18n="ui.none">None</span>
+            </p>
+            <p id="lang-availability-note" class="hidden text-xs text-amber-300 mt-2"></p>
+          </div>
+
+          <!-- Advanced settings -->
+          <details class="bg-gray-900 border border-gray-700 rounded-lg p-3">
+            <summary class="text-sm font-medium text-gray-300 cursor-pointer flex items-center justify-between">
+              <span data-i18n="ui.advanced_settings_recommended_to_improve">Advanced Settings (Recommended to improve accuracy)</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 transition-transform details-icon"></i>
+            </summary>
+            <div class="mt-4 space-y-4">
+              <!-- Resolution -->
+              <div>
+                <label for="ocr-resolution" class="block mb-1 text-xs font-medium text-gray-400" data-i18n="ui.resolution">Resolution</label>
+                <select id="ocr-resolution" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2 text-sm">
+                  <option value="2.0" data-i18n="ui.standard_192_dpi">Standard (192 DPI)</option>
+                  <option value="3.0" selected="" data-i18n="ui.high_288_dpi">High (288 DPI)</option>
+                  <option value="4.0" data-i18n="ui.ultra_384_dpi">Ultra (384 DPI)</option>
+                </select>
+              </div>
+              <!-- Binarization -->
+              <label class="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                <input type="checkbox" id="ocr-binarize" class="w-4 h-4 rounded text-indigo-600 bg-gray-700 border-gray-600">
+                Binarize Image (Enhance Contrast for Clean Scans)
+              </label>
+              <label class="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                <input type="checkbox" id="ocr-embed-full-fonts" class="w-4 h-4 rounded text-indigo-600 bg-gray-700 border-gray-600">
+                Embed Full Fonts (Larger file, better compatibility)
+              </label>
+              <!-- Whitelist Presets -->
+              <div>
+                <label for="whitelist-preset" class="block mb-1 text-xs font-medium text-gray-400" data-i18n="ui.character_whitelist_preset">Character Whitelist Preset</label>
+                <select id="whitelist-preset" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2 text-sm mb-2">
+                  <option value="" data-i18n="ui.none_all_characters">None (All characters)</option>
+                  <option value="alphanumeric" data-i18n="ui.alphanumeric_basic_punctuation">
+                    Alphanumeric + Basic Punctuation
+                  </option>
+                  <option value="numbers-currency" data-i18n="ui.numbers_currency_symbols">
+                    Numbers + Currency Symbols
+                  </option>
+                  <option value="letters-only" data-i18n="ui.letters_only_a_z_a_z">Letters Only (A-Z, a-z)</option>
+                  <option value="numbers-only" data-i18n="ui.numbers_only_0_9">Numbers Only (0-9)</option>
+                  <option value="invoice" data-i18n="ui.invoice_receipt_numbers">
+                    Invoice/Receipt (Numbers, $, ., -, /)
+                  </option>
+                  <option value="forms" data-i18n="ui.forms_alphanumeric_common_symbols">
+                    Forms (Alphanumeric + Common Symbols)
+                  </option>
+                  <option value="custom" data-i18n="ui.custom">Custom...</option>
+                </select>
+                <p class="text-xs text-gray-500 mt-1" data-i18n="ui.only_these_characters_will_be_recognized">
+                  Only these characters will be recognized. Leave empty for all
+                  characters.
+                </p>
+              </div>
+              <!-- Whitelist Input -->
+              <div>
+                <label for="ocr-whitelist" class="block mb-1 text-xs font-medium text-gray-400" data-i18n="ui.character_whitelist_optional">Character Whitelist (Optional)</label>
+                <input type="text" id="ocr-whitelist" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2 text-sm" placeholder="e.g., abcdefghijklmnopqrstuvwxyz0123456789$.," data-i18n-placeholder="ui.e_g_abcdefghijklmnopqrstuvwxyz0123456789">
+                <p class="text-xs text-gray-500 mt-1" data-i18n="ui.only_these_characters_will_be_recognized">
+                  Only these characters will be recognized. Leave empty for all
+                  characters.
+                </p>
+              </div>
+            </div>
+          </details>
+
+          <button id="process-btn" class="btn-gradient w-full disabled:opacity-50" disabled="" data-i18n="ui.start_ocr">
+            Start OCR
+          </button>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="ocr-progress" class="hidden mt-6 p-4 bg-gray-900 border border-gray-700 rounded-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p id="progress-status" class="text-white text-sm font-medium" data-i18n="ui.initializing">Initializing...</p>
+            <div class="flex items-center gap-2">
+              <span id="ocr-cache-badge" class="hidden"></span>
+              <span id="progress-percent" class="text-xs font-mono text-gray-400">0%</span>
+            </div>
+          </div>
+          <div class="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
+            <div id="progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <pre id="progress-log" class="mt-4 text-xs text-gray-400 max-h-32 overflow-y-auto bg-black p-2 rounded-md"></pre>
+        </div>
+
+        <!-- Results Section -->
+        <div id="ocr-results" class="hidden mt-6">
+          <h3 class="text-xl font-bold text-white mb-2" data-i18n="ui.ocr_complete">OCR Complete</h3>
+          <p class="mb-4 text-gray-400" data-i18n="ui.your_searchable_pdf_is_ready_you_can_als">
+            Your searchable PDF is ready. You can also copy or download the
+            extracted text below.
+          </p>
+          <div class="relative">
+            <textarea id="ocr-text-output" rows="10" class="w-full bg-gray-900 border border-gray-600 text-gray-300 rounded-lg p-2.5 font-sans" readonly=""></textarea>
+            <button id="copy-text-btn" class="absolute top-2 right-2 bg-gray-700 hover:bg-gray-600 p-2 rounded-md" title="Copy to Clipboard" data-i18n-title="ui.copy_to_clipboard">
+              <i data-lucide="clipboard-copy" class="w-4 h-4 text-gray-300"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <button id="download-txt-btn" class="w-full bg-gray-700 text-white font-semibold py-3 rounded-lg hover:bg-gray-600" data-i18n="ui.download_as_txt">
+              Download as .txt
+            </button>
+            <button id="download-searchable-pdf" class="w-full bg-green-600 text-white font-semibold py-3 rounded-lg hover:bg-green-700" data-i18n="ui.download_searchable_pdf">
+              Download Searchable PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loader Modal -->
+    <div id="loader-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+      <div class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl">
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium" data-i18n="loader.processing">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alert-modal" class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden">
+      <div class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700">
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2" data-i18n="alert.title">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button id="alert-ok" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200" data-i18n="ui.ok">
+          OK
+        </button>
+      </div>
+    </div>
+
+    
+    
+
+    
+    
+
+    
+    
+    
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    
+    <script type="module" src="/src/js/logic/ocr-pdf-page.ts"></script>
+    
+
+    <script type="module" src="/src/js/main.ts"></script>
+
+    
+    
+
+    
+
+    
+  
+
+</body></html>

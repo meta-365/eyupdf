@@ -1,0 +1,7 @@
+{
+  "_comment": "eyuPDF 运行时配置：与前端一起部署，修改后刷新页面即可生效，无需重新构建。",
+  "_comment_disabledTools": "要隐藏的工具 ID（工具页文件名去掉 .html），例如 \"sign-pdf\"、\"ocr-pdf\"。",
+  "disabledTools": [],
+  "_comment_editorDisabledCategories": "在 PDF 编辑器中禁用的功能分类，例如 \"redaction\"、\"forms\"。",
+  "editorDisabledCategories": []
+}

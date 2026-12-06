@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    
+    
+    
+    
+    
+    
+    
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://example.com/n-up-pdf.html">
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+
+    <!-- Mobile Web App -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="N Up Pdf">
+
+    <title>N-Up PDF - EyuPDF</title>
+    <meta name="description" content="Arrange multiple PDF pages onto a single sheet. Create 2-up, 4-up, 9-up layouts. Free, secure, and runs entirely in your browser.">
+
+    <link href="/src/css/styles.css" rel="stylesheet">
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192x192.png?v=2">
+    <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon-512x512.png?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png?v=2">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+  </head>
+
+  <body class="antialiased bg-gray-900">
+    {{> navbar }}
+
+    <div id="uploader" class="min-h-screen flex flex-col items-center justify-start py-12 p-4 bg-gray-900">
+      <div id="tool-uploader" class="bg-gray-800 rounded-xl shadow-xl px-4 py-8 md:p-8 max-w-2xl w-full text-gray-200 border border-gray-700">
+        <button id="back-to-tools" class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 mb-6 font-semibold">
+          <i data-lucide="arrow-left" class="cursor-pointer"></i>
+          <span class="cursor-pointer" data-i18n="tools.backToTools">
+            Back to Tools
+          </span>
+        </button>
+
+        <h1 class="text-2xl font-bold text-white mb-2" data-i18n="tools:nUpPdf.name">
+          N-Up PDF
+        </h1>
+        <p class="text-gray-400 mb-6" data-i18n="tools:nUpPdf.subtitle">
+          Arrange multiple pages onto a single sheet.
+        </p>
+
+        <div id="drop-zone" class="relative flex flex-col items-center justify-center w-full h-48 md:h-64 border-2 border-dashed border-gray-600 rounded-xl cursor-pointer bg-gray-900 hover:bg-gray-700 transition-colors duration-300">
+          <div class="flex flex-col items-center justify-center pt-5 pb-6">
+            <i data-lucide="upload-cloud" class="w-10 h-10 mb-3 text-gray-400"></i>
+            <p class="mb-2 text-sm text-gray-400">
+              <span class="font-semibold" data-i18n="upload.clickToSelect">Click to select a file</span>
+              <span data-i18n="upload.orDragAndDrop">or drag and drop</span>
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.hints.singlePdf">
+              A single PDF file
+            </p>
+            <p class="text-xs text-gray-500" data-i18n="upload.filesNeverLeave">
+              Your files never leave your device.
+            </p>
+          </div>
+          <input id="file-input" type="file" class="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer" accept="application/pdf">
+        </div>
+
+        <div id="file-display-area" class="mt-4 space-y-2"></div>
+
+        <div id="tool-options" class="hidden mt-6">
+          
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label for="pages-per-sheet" class="block mb-2 text-sm font-medium text-gray-300" data-i18n="ui.pages_per_sheet">Pages per Sheet</label>
+              <select id="pages-per-sheet" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2.5">
+                <option value="2" data-i18n="ui.2_up_1x2">2-up (1x2)</option>
+                <option value="4" selected="" data-i18n="ui.4_up_2x2">4-up (2x2)</option>
+                <option value="9" data-i18n="ui.9_up_3x3">9-up (3x3)</option>
+                <option value="16" data-i18n="ui.16_up_4x4">16-up (4x4)</option>
+              </select>
+            </div>
+            <div>
+              <label for="output-page-size" class="block mb-2 text-sm font-medium text-gray-300" data-i18n="ui.output_page_size">Output Page Size</label>
+              <select id="output-page-size" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2.5">
+                <option value="Letter" selected="">Letter (8.5" x 11")</option>
+                <option value="A4">A4</option>
+                <option value="Legal">Legal</option>
+                <option value="A3">A3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label for="output-orientation" class="block mb-2 text-sm font-medium text-gray-300" data-i18n="ui.orientation">Orientation</label>
+              <select id="output-orientation" class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-2.5">
+                <option value="auto" selected="" data-i18n="ui.auto">Auto</option>
+                <option value="portrait" data-i18n="ui.portrait">Portrait</option>
+                <option value="landscape" data-i18n="ui.landscape">Landscape</option>
+              </select>
+            </div>
+            <div class="flex items-end gap-4">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="add-margins" class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-600">
+                <span class="text-sm text-gray-300" data-i18n="ui.add_margins">Add Margins</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="add-border" class="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-600">
+              <span class="text-sm text-gray-300" data-i18n="ui.add_border">Add Border</span>
+            </label>
+            <div id="border-color-wrapper" class="hidden">
+              <label for="border-color" class="block mb-2 text-sm font-medium text-gray-300" data-i18n="ui.border_color">Border Color</label>
+              <input type="color" id="border-color" value="#000000">
+            </div>
+          </div>
+
+          <button id="process-btn" class="btn-gradient w-full mt-4" data-i18n="ui.create_n_up_pdf">
+            Create N-Up PDF
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loader Modal -->
+    <div id="loader-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+      <div class="bg-gray-800 p-8 rounded-lg flex flex-col items-center gap-4 border border-gray-700 shadow-xl">
+        <div class="solid-spinner"></div>
+        <p id="loader-text" class="text-white text-lg font-medium" data-i18n="loader.processing">
+          Processing...
+        </p>
+      </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alert-modal" class="fixed inset-0 bg-gray-900 bg-opacity-90 flex items-center justify-center z-50 hidden">
+      <div class="bg-gray-800 rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-700">
+        <h3 id="alert-title" class="text-xl font-bold text-white mb-2" data-i18n="alert.title">
+          Alert
+        </h3>
+        <p id="alert-message" class="text-gray-300 mb-6"></p>
+        <button id="alert-ok" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200" data-i18n="ui.ok">
+          OK
+        </button>
+      </div>
+    </div>
+
+    
+    
+
+    
+    
+
+    
+    
+    
+    <script type="module" src="/src/js/utils/lucide-init.ts"></script>
+    <script type="module" src="/src/js/utils/full-width.ts"></script>
+    
+    <script type="module" src="/src/js/logic/n-up-pdf-page.ts"></script>
+    
+    <script type="module" src="/src/js/main.ts"></script>
+
+    
+    
+
+    
+
+    
+  
+
+</body></html>
