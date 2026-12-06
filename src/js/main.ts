@@ -550,7 +550,8 @@ const init = async () => {
           )
         );
       }
-      if (!(searchBar instanceof HTMLInputElement && searchBar.value.trim())) {
+      const activeSearchBar = document.getElementById('search-bar');
+      if (!(activeSearchBar instanceof HTMLInputElement && activeSearchBar.value.trim())) {
         quickAccessBar.classList.remove('hidden');
       }
     };
