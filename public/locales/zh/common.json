@@ -749,5 +749,11 @@
     "image_field": "图片域",
     "barcode_field": "条码域",
     "copy_to_clipboard": "复制到剪贴板"
+  },
+  "licenseFooter": {
+    "localOnly": "所有 PDF 均在本地浏览器离线处理",
+    "derivedPrefix": "基于开源项目",
+    "licenseLabel": "AGPL-3.0 协议",
+    "sourceCode": "开放源码 (GitHub)"
   }
 }

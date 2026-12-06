@@ -742,5 +742,11 @@
     "image_field": "Image Field",
     "barcode_field": "Barcode Field",
     "copy_to_clipboard": "Copy to Clipboard"
+  },
+  "licenseFooter": {
+    "localOnly": "All PDFs are processed locally in your browser",
+    "derivedPrefix": "Modified from",
+    "licenseLabel": "AGPL-3.0 License",
+    "sourceCode": "Source Code (GitHub)"
   }
 }
